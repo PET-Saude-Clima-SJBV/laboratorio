@@ -48,10 +48,13 @@ export const areas: Area[] = [...new Set(prototipos.map((p) => p.area))]
   .sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)))
   .map((pasta) => ({ pasta, nome: nomeDaArea(pasta), prototipos: prototipos.filter((p) => p.area === pasta) }));
 
+/** Quem não é aluno não aparece no menu nem na vitrine (os arquivos continuam no repositório). */
+const NAO_EXIBIR = ['Matheus Romano'];
+
 /** Protótipos agrupados por aluno: nomes em ordem alfabética, "Sem autor" por último. */
-export const porAutor = [...new Set(prototipos.map((p) => p.autor))]
+export const porAutor = [...new Set(prototipos.map((p) => p.autor).filter((n) => !NAO_EXIBIR.includes(n)))]
   .sort((a, b) => (a === 'Sem autor' ? 1 : b === 'Sem autor' ? -1 : a.localeCompare(b)))
-  .map((nome) => ({ nome, prototipos: prototipos.filter((p) => p.autor === nome) }));
+  .map((nome) => ({ nome, prototipos: prototipos.filter((p) => p.autor === nome && !NAO_EXIBIR.includes(p.autor)) }));
 
 const REPO = 'https://github.com/PET-Saude-Clima-SJBV/laboratorio';
 export const linkCodigo = (p: Prototipo) => `${REPO}/blob/main/${p.caminho}`;
