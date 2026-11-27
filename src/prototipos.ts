@@ -32,7 +32,7 @@ export const prototipos: Prototipo[] = Object.entries(arquivos)
     const area = partes[0] ?? '';
     return {
       slug: (area ? `${area}/` : '') + kebab(nome),
-      titulo: nome.replace(/([a-z0-9])([A-Z])/g, '$1 $2'),
+      titulo: (t => t.charAt(0).toUpperCase() + t.slice(1))(nome.replace(/([a-z0-9])([A-Z])/g, '$1 $2')),
       area,
       caminho: `src/prototipos/${area ? area + '/' : ''}${nome}.vue`,
       carregar,
