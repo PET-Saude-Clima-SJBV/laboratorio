@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { areas, linkCodigo, linkHistorico, prototipos } from './prototipos';
+import { areas, linkCodigo, linkHistorico, porAutor, prototipos } from './prototipos';
 
 const rota = useRoute();
 const menuAberto = ref(false);
@@ -21,10 +21,10 @@ const atual = computed(() => prototipos.find((p) => rota.path === `/${p.slug}`))
       </div>
       <nav>
         <RouterLink to="/" class="item" :class="{ ativo: rota.path === '/' }">Como funciona</RouterLink>
-        <template v-for="a in areas" :key="a.pasta">
-          <div class="grupo">{{ a.nome }} ({{ a.prototipos.length }})</div>
-          <RouterLink v-for="p in a.prototipos" :key="p.slug" :to="`/${p.slug}`" class="item" :class="{ ativo: rota.path === `/${p.slug}` }">
-            {{ p.titulo }}
+        <template v-for="g in porAutor" :key="g.nome">
+          <div class="grupo">{{ g.nome }} ({{ g.prototipos.length }})</div>
+          <RouterLink v-for="p in g.prototipos" :key="p.slug" :to="`/${p.slug}`" class="item" :class="{ ativo: rota.path === `/${p.slug}` }">
+            {{ p.titulo }} <small>{{ areas.find((a) => a.pasta === p.area)?.nome ?? 'Geral' }}</small>
           </RouterLink>
         </template>
       </nav>
@@ -52,6 +52,7 @@ const atual = computed(() => prototipos.find((p) => rota.path === `/${p.slug}`))
 nav { display: flex; flex-direction: column; gap: .15rem; }
 .item { color: #CFE3DF; text-decoration: none; padding: .45rem .7rem; border-radius: 7px; font-size: .9rem; }
 .item:hover { background: rgba(255, 255, 255, .07); }
+.item small { display: block; opacity: .65; font-size: .72rem; }
 .item.ativo { background: var(--teal-700); color: #fff; font-weight: 600; }
 .grupo { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .7; padding: .9rem .7rem .3rem; }
 .trilha { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; font-size: .8rem; color: var(--texto-2); margin-bottom: 1rem; }

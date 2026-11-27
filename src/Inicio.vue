@@ -1,21 +1,25 @@
 <script setup lang="ts">
-import { areas, prototipos } from './prototipos';
+import { areas, porAutor, prototipos } from './prototipos';
 
-// o modelo de área não é de aluno: fica de fora da vitrine
-const vitrine = areas.filter((a) => a.pasta !== 'exemplo-de-area');
+// modelo e exemplo não são de aluno: ficam de fora da vitrine
+const vitrine = porAutor
+  .map((g) => ({ ...g, prototipos: g.prototipos.filter((p) => p.area !== 'exemplo-de-area' && p.slug !== 'exemplo') }))
+  .filter((g) => g.prototipos.length);
+const nomeArea = (pasta: string) => areas.find((a) => a.pasta === pasta)?.nome ?? 'Geral';
 </script>
 
 <template>
   <h1>Laboratório do Grupo PET II</h1>
   <p class="sub">Espaço para treinar o fluxo de desenvolvimento do HUB e criar protótipos. Pode errar à vontade: nada aqui chega ao sistema real.</p>
 
-  <h2 class="vitrine-titulo">Protótipos por área</h2>
+  <h2 class="vitrine-titulo">Protótipos por aluno</h2>
   <div class="grade vitrine">
-    <section v-for="a in vitrine" :key="a.pasta" class="cartao area">
-      <h3>{{ a.nome }} <span class="miudo">({{ a.prototipos.length }})</span></h3>
+    <section v-for="g in vitrine" :key="g.nome" class="cartao area">
+      <h3>{{ g.nome }} <span class="miudo">({{ g.prototipos.length }})</span></h3>
       <ul>
-        <li v-for="p in a.prototipos" :key="p.slug">
+        <li v-for="p in g.prototipos" :key="p.slug">
           <RouterLink :to="`/${p.slug}`">{{ p.titulo }}</RouterLink>
+          <span class="miudo">{{ nomeArea(p.area) }}</span>
         </li>
       </ul>
     </section>
@@ -64,7 +68,7 @@ code { background: #EEF0EC; border-radius: 4px; padding: .05rem .35rem; font-siz
 .vitrine { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-top: .75rem; }
 .area h3 { margin: 0 0 .5rem; font-size: 1rem; color: var(--teal-900); }
 .area ul { list-style: none; padding: 0; line-height: 1.5; }
-.area li { padding: .3rem 0; border-bottom: 1px solid var(--borda); }
+.area li { display: flex; flex-direction: column; padding: .3rem 0; border-bottom: 1px solid var(--borda); }
 .area li:last-child { border-bottom: 0; }
 .area a { color: var(--teal-700); font-weight: 600; text-decoration: none; }
 .area a:hover { text-decoration: underline; }
