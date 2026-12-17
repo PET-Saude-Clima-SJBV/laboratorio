@@ -1,12 +1,31 @@
 <script setup lang="ts">
-import { prototipos } from './prototipos';
+import { areas, porAutor, prototipos } from './prototipos';
+
+// modelo e exemplo não são de aluno: ficam de fora da vitrine
+const vitrine = porAutor
+  .map((g) => ({ ...g, prototipos: g.prototipos.filter((p) => p.area !== 'exemplo-de-area' && p.slug !== 'exemplo') }))
+  .filter((g) => g.prototipos.length);
+const nomeArea = (pasta: string) => areas.find((a) => a.pasta === pasta)?.nome ?? 'Geral';
 </script>
 
 <template>
   <h1>Laboratório do Grupo PET II</h1>
   <p class="sub">Espaço para treinar o fluxo de desenvolvimento do HUB e criar protótipos. Pode errar à vontade: nada aqui chega ao sistema real.</p>
 
-  <section class="cartao">
+  <h2 class="vitrine-titulo">Protótipos por aluno</h2>
+  <div class="grade vitrine">
+    <section v-for="g in vitrine" :key="g.nome" class="cartao area">
+      <h3>{{ g.nome }} <span class="miudo">({{ g.prototipos.length }})</span></h3>
+      <ul>
+        <li v-for="p in g.prototipos" :key="p.slug">
+          <RouterLink :to="`/${p.slug}`">{{ p.titulo }}</RouterLink>
+          <span class="miudo">{{ nomeArea(p.area) }}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="cartao espaco">
     <h2>Como criar o seu protótipo</h2>
     <ol class="passos">
       <li><strong>Traga as novidades:</strong> <code>git pull</code></li>
@@ -45,5 +64,13 @@ import { prototipos } from './prototipos';
 ul { margin: 0; padding-left: 1.2rem; line-height: 1.7; }
 code { background: #EEF0EC; border-radius: 4px; padding: .05rem .35rem; font-size: .88em; }
 .espaco { margin-top: 1rem; }
+.vitrine-titulo { margin-top: 1.5rem; font-size: 1.15rem; }
+.vitrine { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-top: .75rem; }
+.area h3 { margin: 0 0 .5rem; font-size: 1rem; color: var(--teal-900); }
+.area ul { list-style: none; padding: 0; line-height: 1.5; }
+.area li { display: flex; flex-direction: column; padding: .3rem 0; border-bottom: 1px solid var(--borda); }
+.area li:last-child { border-bottom: 0; }
+.area a { color: var(--teal-700); font-weight: 600; text-decoration: none; }
+.area a:hover { text-decoration: underline; }
 .miudo { color: var(--texto-2); font-size: .85rem; margin-top: 1rem; }
 </style>

@@ -5,8 +5,8 @@
   "description": "Laboratório do Grupo PET II: protótipos e treino do fluxo de desenvolvimento do HUB",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node scripts/autores.mjs && vite",
+    "build": "node scripts/autores.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

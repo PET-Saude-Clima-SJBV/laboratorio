@@ -8,3 +8,4 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+src/autores.json
