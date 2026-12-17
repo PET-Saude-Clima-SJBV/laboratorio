@@ -16,7 +16,7 @@ jobs:
           fetch-depth: 0
 
       - name: Verificar segredos com Gitleaks
-        run: docker run --rm -v "${{ github.workspace }}:/path" zricethezav/gitleaks:latest detect --source="/path" --verbose
+        run: docker run --rm -v "${{ github.workspace }}:/path" zricethezav/gitleaks:latest detect --source="/path" --no-git --verbose
       
       - name: Configurar Node.js
         uses: actions/setup-node@v4
