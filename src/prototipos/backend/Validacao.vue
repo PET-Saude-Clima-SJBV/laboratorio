@@ -21,6 +21,8 @@ const erroHorario = ref('')
 const evidencia = ref<File | null>(null)
 const erroEvidencia = ref('')
 
+const enviadoComSucesso = ref(false)
+
 function validarTipo(): boolean {
   if (!tipoAtividade.value || !(TIPOS_VALIDOS as readonly string[]).includes(tipoAtividade.value)) {
     erroTipo.value = 'Tipo de atividade inválido. Selecione uma opção permitida.'
@@ -59,10 +61,13 @@ function validarEvidencia(): boolean {
 function onEvidenciaChange(event: Event) {
   const input = event.target as HTMLInputElement
   evidencia.value = input.files?.[0] ?? null
+  enviadoComSucesso.value = false
   validarEvidencia()
 }
 
 function handleSubmit() {
+  enviadoComSucesso.value = false
+
   const tipoOk = validarTipo()
   const horarioOk = validarHorario()
   const evidenciaOk = validarEvidencia()
@@ -70,6 +75,8 @@ function handleSubmit() {
   if (!tipoOk || !horarioOk || !evidenciaOk) {
     return
   }
+
+  enviadoComSucesso.value = true
 }
 </script>
 
@@ -81,6 +88,10 @@ function handleSubmit() {
         <p>Preencha os campos obrigatórios para validar a atividade.</p>
       </div>
 
+      <div v-if="enviadoComSucesso" class="balao-sucesso" role="status" aria-live="polite">
+        dados enviados com sucesso!
+      </div>
+
       <div class="form-group">
         <label for="atividade">Tipo / Atividade</label>
         <select
@@ -88,7 +99,7 @@ function handleSubmit() {
           v-model="tipoAtividade"
           name="atividade"
           :class="{ 'input-error': Boolean(erroTipo) }"
-          @change="validarTipo"
+          @change="() => { enviadoComSucesso = false; validarTipo() }"
         >
           <option value="">Selecione um tipo...</option>
           <option value="acao_tecnica">Ação Técnica</option>
@@ -105,7 +116,7 @@ function handleSubmit() {
 
       <div class="form-group">
         <label for="data">Data</label>
-        <input id="data" type="date" name="data" />
+        <input id="data" type="date" name="data" @input="enviadoComSucesso = false" />
       </div>
 
       <fieldset class="form-group fieldset-reset">
@@ -120,7 +131,7 @@ function handleSubmit() {
               type="time"
               name="horario_inicio"
               :class="{ 'input-error': Boolean(erroHorario) }"
-              @input="validarHorario"
+              @input="() => { enviadoComSucesso = false; validarHorario() }"
             />
           </div>
 
@@ -132,7 +143,7 @@ function handleSubmit() {
               type="time"
               name="horario_fim"
               :class="{ 'input-error': Boolean(erroHorario) }"
-              @input="validarHorario"
+              @input="() => { enviadoComSucesso = false; validarHorario() }"
             />
           </div>
         </div>
@@ -198,6 +209,32 @@ form {
   color: var(--texto, #162221);
   font-size: 0.85rem;
   line-height: 1.4;
+}
+
+.balao-sucesso {
+  position: relative;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: #e6f4ea;
+  border: 1px solid #34a853;
+  color: #137333;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(19, 115, 51, 0.12);
+}
+
+.balao-sucesso::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: #e6f4ea;
+  border-right: 1px solid #34a853;
+  border-bottom: 1px solid #34a853;
 }
 
 .fieldset-reset {
