@@ -1,8 +1,35 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const horarioInicio = ref('')
+const horarioFim = ref('')
+const erroHorario = ref('')
+
+function validarHorario(): boolean {
+  if (!horarioInicio.value || !horarioFim.value) {
+    erroHorario.value = ''
+    return true
+  }
+
+  if (horarioInicio.value > horarioFim.value) {
+    erroHorario.value = 'O horário de início não pode ser maior que o de fim.'
+    return false
+  }
+
+  erroHorario.value = ''
+  return true
+}
+
+function handleSubmit() {
+  if (!validarHorario()) {
+    return
+  }
+}
+</script>
 
 <template>
   <div class="container">
-    <form novalidate>
+    <form novalidate @submit.prevent="handleSubmit">
       <div class="form-header">
         <h1>Validar Atividade</h1>
         <p>Preencha os campos obrigatórios para validar a atividade.</p>
@@ -34,14 +61,29 @@
         <div class="input-row">
           <div class="input-wrapper">
             <label for="horario_inicio">Início</label>
-            <input id="horario_inicio" type="time" name="horario_inicio" />
+            <input
+              id="horario_inicio"
+              v-model="horarioInicio"
+              type="time"
+              name="horario_inicio"
+              :class="{ 'input-error': Boolean(erroHorario) }"
+              @input="validarHorario"
+            />
           </div>
 
           <div class="input-wrapper">
             <label for="horario_fim">Fim</label>
-            <input id="horario_fim" type="time" name="horario_fim" />
+            <input
+              id="horario_fim"
+              v-model="horarioFim"
+              type="time"
+              name="horario_fim"
+              :class="{ 'input-error': Boolean(erroHorario) }"
+              @input="validarHorario"
+            />
           </div>
         </div>
+        <span v-if="erroHorario" class="error-message">{{ erroHorario }}</span>
       </fieldset>
 
       <div class="form-group">
