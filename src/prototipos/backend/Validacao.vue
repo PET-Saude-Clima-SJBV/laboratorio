@@ -1,0 +1,239 @@
+<script setup lang="ts"></script>
+
+<template>
+  <div class="container">
+    <form novalidate>
+      <div class="form-header">
+        <h1>Validar Atividade</h1>
+        <p>Preencha os campos obrigatórios para validar a atividade.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="atividade">Tipo / Atividade</label>
+        <select id="atividade" name="atividade">
+          <option value="">Selecione um tipo...</option>
+          <option value="acao_tecnica">Ação Técnica</option>
+          <option value="reuniao">Reunião</option>
+          <option value="orientacao">Orientação</option>
+          <option value="estudo">Estudo</option>
+          <option value="producao">Produção</option>
+          <option value="evento">Evento</option>
+          <option value="gestao">Gestão</option>
+          <option value="invalido">Tipo Inválido (teste)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="data">Data</label>
+        <input id="data" type="date" name="data" />
+      </div>
+
+      <fieldset class="form-group fieldset-reset">
+        <legend>Horário</legend>
+
+        <div class="input-row">
+          <div class="input-wrapper">
+            <label for="horario_inicio">Início</label>
+            <input id="horario_inicio" type="time" name="horario_inicio" />
+          </div>
+
+          <div class="input-wrapper">
+            <label for="horario_fim">Fim</label>
+            <input id="horario_fim" type="time" name="horario_fim" />
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-group">
+        <label for="evidencias">Evidências</label>
+        <input id="evidencias" type="file" name="evidencias" />
+        <small>Adicione documentos ou arquivos que comprovem a atividade.</small>
+      </div>
+
+      <div class="form-actions">
+        <input type="submit" value="Enviar para Validação" />
+      </div>
+    </form>
+  </div>
+</template>
+
+<style scoped>
+.container {
+  min-height: 100vh;
+  background: #f5f7f7;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  margin: 0 auto;
+  padding: 20px 16px;
+
+  background: #ffffff;
+  border: 1px solid var(--borda, #d8dfdd);
+  border-radius: var(--raio, 8px);
+
+  box-shadow: 0 2px 10px rgba(20, 117, 110, 0.05);
+}
+
+.form-header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #edf0ef;
+}
+
+.form-header h1 {
+  margin: 0 0 6px;
+  color: var(--texto, #162221);
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+
+.form-header p {
+  margin: 0;
+  color: var(--texto, #162221);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.fieldset-reset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group label,
+.form-group legend {
+  color: var(--texto, #162221);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+select,
+input {
+  box-sizing: border-box;
+  width: 100%;
+
+  padding: 12px;
+
+  border: 1px solid #d8dfdd;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: var(--texto, #162221);
+
+  font-family: inherit;
+  font-size: 0.95rem;
+
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+select:focus,
+input:focus {
+  border-color: var(--teal-900, #14756e);
+  box-shadow: 0 0 0 3px rgba(20, 117, 110, 0.1);
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.input-wrapper label {
+  color: var(--texto-2, #5f6d6b);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+input[type="file"] {
+  padding: 8px;
+  background: var(--teal-50, #eef7f6);
+  font-size: 0.85rem;
+}
+
+input[type="file"]::file-selector-button {
+  padding: 7px 10px;
+  margin-right: 10px;
+  border: none;
+  border-radius: 5px;
+  background: var(--teal-50, #eef7f6);
+  color: var(--teal-900, #14756e);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-group small {
+  color: var(--texto-2, #5f6d6b);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.form-actions {
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--teal-50, #eef7f6);
+}
+
+input[type="submit"] {
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 7px;
+  background: var(--teal-900, #14756e);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.input-error {
+  border-color: #c5221f;
+  box-shadow: 0 0 0 3px rgba(197, 34, 31, 0.1);
+}
+
+.error-message {
+  color: #c5221f;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.alert {
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.alert-error {
+  background: #fce8e6;
+  color: #c5221f;
+  border: 1px solid #fad2cf;
+}
+
+.alert-success {
+  background: #e6f4ea;
+  color: #137333;
+  border: 1px solid #ceead6;
+}
+</style>
