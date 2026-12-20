@@ -1,12 +1,35 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+const TIPOS_VALIDOS = [
+  'acao_tecnica',
+  'reuniao',
+  'orientacao',
+  'estudo',
+  'producao',
+  'evento',
+  'gestao',
+] as const
+
+const tipoAtividade = ref('')
+const erroTipo = ref('')
+
 const horarioInicio = ref('')
 const horarioFim = ref('')
 const erroHorario = ref('')
 
 const evidencia = ref<File | null>(null)
 const erroEvidencia = ref('')
+
+function validarTipo(): boolean {
+  if (!tipoAtividade.value || !(TIPOS_VALIDOS as readonly string[]).includes(tipoAtividade.value)) {
+    erroTipo.value = 'Tipo de atividade inválido. Selecione uma opção permitida.'
+    return false
+  }
+
+  erroTipo.value = ''
+  return true
+}
 
 function validarHorario(): boolean {
   if (!horarioInicio.value || !horarioFim.value) {
@@ -40,10 +63,11 @@ function onEvidenciaChange(event: Event) {
 }
 
 function handleSubmit() {
+  const tipoOk = validarTipo()
   const horarioOk = validarHorario()
   const evidenciaOk = validarEvidencia()
 
-  if (!horarioOk || !evidenciaOk) {
+  if (!tipoOk || !horarioOk || !evidenciaOk) {
     return
   }
 }
@@ -59,7 +83,13 @@ function handleSubmit() {
 
       <div class="form-group">
         <label for="atividade">Tipo / Atividade</label>
-        <select id="atividade" name="atividade">
+        <select
+          id="atividade"
+          v-model="tipoAtividade"
+          name="atividade"
+          :class="{ 'input-error': Boolean(erroTipo) }"
+          @change="validarTipo"
+        >
           <option value="">Selecione um tipo...</option>
           <option value="acao_tecnica">Ação Técnica</option>
           <option value="reuniao">Reunião</option>
@@ -70,6 +100,7 @@ function handleSubmit() {
           <option value="gestao">Gestão</option>
           <option value="invalido">Tipo Inválido (teste)</option>
         </select>
+        <span v-if="erroTipo" class="error-message">{{ erroTipo }}</span>
       </div>
 
       <div class="form-group">
