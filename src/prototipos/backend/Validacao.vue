@@ -1,5 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+
+interface AtividadeRegistrada {
+  id: number
+  semana: string
+  tipo: string
+  data: string
+  inicio: string
+  fim: string
+  duracaoMinutos: number
+  evidenciaNome: string
+}
+
+const META_HORAS_SEMANAIS = 8
+const META_MINUTOS_SEMANAIS = META_HORAS_SEMANAIS * 60
 
 const TIPOS_VALIDOS = [
   'acao_tecnica',
@@ -14,14 +28,108 @@ const TIPOS_VALIDOS = [
 const tipoAtividade = ref('')
 const erroTipo = ref('')
 
-const horarioInicio = ref('')
-const horarioFim = ref('')
+const dataAtividade = ref('2026-12-18')
+const erroData = ref('')
+
+const horarioInicio = ref('09:00')
+const horarioFim = ref('11:00')
 const erroHorario = ref('')
 
 const evidencia = ref<File | null>(null)
 const erroEvidencia = ref('')
+const fileInputRef = ref<HTMLInputElement | null>(null)
 
 const enviadoComSucesso = ref(false)
+
+// Dados fictícios iniciais (semana 2026-W51, cobrindo 14/12 a 20/12/2026)
+const atividadesRegistradas = ref<AtividadeRegistrada[]>([
+  {
+    id: 1,
+    semana: '2026-W51',
+    tipo: 'acao_tecnica',
+    data: '2026-12-15',
+    inicio: '08:00',
+    fim: '11:30',
+    duracaoMinutos: 210,
+    evidenciaNome: 'relatorio-campo.pdf',
+  },
+  {
+    id: 2,
+    semana: '2026-W51',
+    tipo: 'reuniao',
+    data: '2026-12-17',
+    inicio: '14:00',
+    fim: '16:00',
+    duracaoMinutos: 120,
+    evidenciaNome: 'ata-reuniao.pdf',
+  },
+])
+
+function parseHoraParaMinutos(hora: string): number | null {
+  const partes = hora.split(':')
+  if (partes.length !== 2) return null
+  const h = Number(partes[0])
+  const m = Number(partes[1])
+  if (Number.isNaN(h) || Number.isNaN(m)) return null
+  return h * 60 + m
+}
+
+function obterChaveSemanaISO(dataIso: string): string {
+  const [anoStr, mesStr, diaStr] = dataIso.split('-')
+  const data = new Date(Date.UTC(Number(anoStr), Number(mesStr) - 1, Number(diaStr)))
+  if (Number.isNaN(data.getTime())) return '2026-W51'
+
+  const diaSemana = data.getUTCDay() || 7
+  data.setUTCDate(data.getUTCDate() + 4 - diaSemana)
+  const anoISO = data.getUTCFullYear()
+  const inicioAno = new Date(Date.UTC(anoISO, 0, 1))
+  const numeroSemana = Math.ceil(((data.getTime() - inicioAno.getTime()) / 86400000 + 1) / 7)
+
+  return `${anoISO}-W${String(numeroSemana).padStart(2, '0')}`
+}
+
+function formatarHorasMinutos(minutos: number): string {
+  const h = Math.floor(minutos / 60)
+  const m = minutos % 60
+  return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, '0')}min`
+}
+
+const semanaAtual = computed(() =>
+  dataAtividade.value ? obterChaveSemanaISO(dataAtividade.value) : '2026-W51',
+)
+
+const resumoPorSemana = computed(() => {
+  const mapa = new Map<string, number>()
+
+  // Garante que a semana do formulário apareça mesmo sem envios ainda
+  mapa.set(semanaAtual.value, mapa.get(semanaAtual.value) ?? 0)
+
+  for (const item of atividadesRegistradas.value) {
+    mapa.set(item.semana, (mapa.get(item.semana) ?? 0) + item.duracaoMinutos)
+  }
+
+  return Array.from(mapa.entries())
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([semana, totalMinutos]) => {
+      const diferencaMinutos = totalMinutos - META_MINUTOS_SEMANAIS
+      const percentual = Math.min(100, Math.round((totalMinutos / META_MINUTOS_SEMANAIS) * 100))
+      const atingiuMeta = totalMinutos >= META_MINUTOS_SEMANAIS
+
+      return {
+        semana,
+        totalMinutos,
+        totalFormatado: formatarHorasMinutos(totalMinutos),
+        metaFormatada: `${META_HORAS_SEMANAIS}h`,
+        diferencaMinutos,
+        diferencaFormatada:
+          diferencaMinutos >= 0
+            ? `+${formatarHorasMinutos(diferencaMinutos)} acima da meta`
+            : `${formatarHorasMinutos(Math.abs(diferencaMinutos))} abaixo da meta`,
+        percentual,
+        atingiuMeta,
+      }
+    })
+})
 
 function validarTipo(): boolean {
   if (!tipoAtividade.value || !(TIPOS_VALIDOS as readonly string[]).includes(tipoAtividade.value)) {
@@ -30,6 +138,16 @@ function validarTipo(): boolean {
   }
 
   erroTipo.value = ''
+  return true
+}
+
+function validarData(): boolean {
+  if (!dataAtividade.value) {
+    erroData.value = 'Informe a data da atividade.'
+    return false
+  }
+
+  erroData.value = ''
   return true
 }
 
@@ -69,11 +187,29 @@ function handleSubmit() {
   enviadoComSucesso.value = false
 
   const tipoOk = validarTipo()
+  const dataOk = validarData()
   const horarioOk = validarHorario()
   const evidenciaOk = validarEvidencia()
 
-  if (!tipoOk || !horarioOk || !evidenciaOk) {
+  if (!tipoOk || !dataOk || !horarioOk || !evidenciaOk) {
     return
+  }
+
+  const inicioMin = parseHoraParaMinutos(horarioInicio.value)
+  const fimMin = parseHoraParaMinutos(horarioFim.value)
+
+  if (inicioMin !== null && fimMin !== null && fimMin >= inicioMin) {
+    const duracaoMinutos = fimMin - inicioMin
+    atividadesRegistradas.value.unshift({
+      id: Date.now(),
+      semana: obterChaveSemanaISO(dataAtividade.value),
+      tipo: tipoAtividade.value,
+      data: dataAtividade.value,
+      inicio: horarioInicio.value,
+      fim: horarioFim.value,
+      duracaoMinutos,
+      evidenciaNome: evidencia.value!.name,
+    })
   }
 
   enviadoComSucesso.value = true
@@ -116,7 +252,15 @@ function handleSubmit() {
 
       <div class="form-group">
         <label for="data">Data</label>
-        <input id="data" type="date" name="data" @input="enviadoComSucesso = false" />
+        <input
+          id="data"
+          v-model="dataAtividade"
+          type="date"
+          name="data"
+          :class="{ 'input-error': Boolean(erroData) }"
+          @input="() => { enviadoComSucesso = false; validarData() }"
+        />
+        <span v-if="erroData" class="error-message">{{ erroData }}</span>
       </div>
 
       <fieldset class="form-group fieldset-reset">
@@ -153,6 +297,7 @@ function handleSubmit() {
       <div class="form-group">
         <label for="evidencias">Evidências</label>
         <input
+          ref="fileInputRef"
           id="evidencias"
           type="file"
           name="evidencias"
@@ -167,6 +312,36 @@ function handleSubmit() {
       <div class="form-actions">
         <input type="submit" value="Enviar para Validação" />
       </div>
+
+      <section class="resumo-semanal" aria-label="Soma de horas por semana">
+        <div class="resumo-header">
+          <h2>Horas por Semana</h2>
+          <span>Meta: {{ META_HORAS_SEMANAIS }}h</span>
+        </div>
+
+        <div class="semana-lista">
+          <div v-for="item in resumoPorSemana" :key="item.semana" class="semana-card">
+            <div class="semana-topo">
+              <strong>{{ item.semana }}</strong>
+              <span :class="['status-meta', item.atingiuMeta ? 'meta-ok' : 'meta-pendente']">
+                {{ item.totalFormatado }} / {{ item.metaFormatada }}
+              </span>
+            </div>
+
+            <div class="barra-progresso" role="progressbar" :aria-valuenow="item.percentual" aria-valuemin="0" aria-valuemax="100">
+              <div
+                class="barra-preenchida"
+                :class="{ 'barra-completa': item.atingiuMeta }"
+                :style="{ width: `${item.percentual}%` }"
+              ></div>
+            </div>
+
+            <small class="diferenca-texto">
+              {{ item.diferencaFormatada }} ({{ item.percentual }}%)
+            </small>
+          </div>
+        </div>
+      </section>
     </form>
   </div>
 </template>
@@ -358,22 +533,92 @@ input[type="submit"] {
   font-weight: 500;
 }
 
-.alert {
+.resumo-semanal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #edf0ef;
+}
+
+.resumo-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.resumo-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--texto, #162221);
+}
+
+.resumo-header span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--teal-900, #14756e);
+}
+
+.semana-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.semana-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 12px;
+  border: 1px solid #e2e8e6;
   border-radius: 7px;
-  font-size: 0.85rem;
-  font-weight: 500;
+  background: #fafcfb;
 }
 
-.alert-error {
-  background: #fce8e6;
-  color: #c5221f;
-  border: 1px solid #fad2cf;
+.semana-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
 }
 
-.alert-success {
+.status-meta {
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
+.meta-pendente {
+  background: #fef7e0;
+  color: #b06000;
+}
+
+.meta-ok {
   background: #e6f4ea;
   color: #137333;
-  border: 1px solid #ceead6;
+}
+
+.barra-progresso {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e3eae8;
+  overflow: hidden;
+}
+
+.barra-preenchida {
+  height: 100%;
+  background: var(--teal-900, #14756e);
+  transition: width 0.25s ease;
+}
+
+.barra-completa {
+  background: #1e8e3e;
+}
+
+.diferenca-texto {
+  color: var(--texto-2, #5f6d6b);
+  font-size: 0.76rem;
 }
 </style>
