@@ -5,6 +5,9 @@ const horarioInicio = ref('')
 const horarioFim = ref('')
 const erroHorario = ref('')
 
+const evidencia = ref<File | null>(null)
+const erroEvidencia = ref('')
+
 function validarHorario(): boolean {
   if (!horarioInicio.value || !horarioFim.value) {
     erroHorario.value = ''
@@ -20,8 +23,27 @@ function validarHorario(): boolean {
   return true
 }
 
+function validarEvidencia(): boolean {
+  if (!evidencia.value) {
+    erroEvidencia.value = 'A evidência é obrigatória. Selecione um arquivo.'
+    return false
+  }
+
+  erroEvidencia.value = ''
+  return true
+}
+
+function onEvidenciaChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  evidencia.value = input.files?.[0] ?? null
+  validarEvidencia()
+}
+
 function handleSubmit() {
-  if (!validarHorario()) {
+  const horarioOk = validarHorario()
+  const evidenciaOk = validarEvidencia()
+
+  if (!horarioOk || !evidenciaOk) {
     return
   }
 }
@@ -88,8 +110,16 @@ function handleSubmit() {
 
       <div class="form-group">
         <label for="evidencias">Evidências</label>
-        <input id="evidencias" type="file" name="evidencias" />
-        <small>Adicione documentos ou arquivos que comprovem a atividade.</small>
+        <input
+          id="evidencias"
+          type="file"
+          name="evidencias"
+          :class="{ 'input-error': Boolean(erroEvidencia) }"
+          @change="onEvidenciaChange"
+        />
+        <small v-if="evidencia">Arquivo selecionado: {{ evidencia.name }}</small>
+        <small v-else>Adicione documentos ou arquivos que comprovem a atividade.</small>
+        <span v-if="erroEvidencia" class="error-message">{{ erroEvidencia }}</span>
       </div>
 
       <div class="form-actions">
