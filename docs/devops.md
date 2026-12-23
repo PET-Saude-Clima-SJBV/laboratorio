@@ -4,14 +4,13 @@ Para quem cuida deste repositório. Hoje ele está no **modo Git básico**: todo
 sem branches de ambiente, sem PR obrigatório e sem aprovação. Isso é de propósito, para o grupo aprender o básico.
 
 ## Como está montado hoje
-
 | Peça | Onde | O que faz |
 |---|---|---|
 | Build | `.github/workflows/build.yml` | a cada envio, confere se o projeto compila (`npm ci` + `npm run build`) |
 | Publicação | `.github/workflows/pages.yml` | a cada envio na `main`, publica em https://pet-saude-clima-sjbv.github.io/laboratorio/ |
+| Segurança e build | `.github/workflows/seguranca-e-build.yml` | em `push` (exceto `main`) e `pull_request`, roda Gitleaks via Docker + `npm ci` + `npm run build` |
 | Áreas | `src/prototipos/<area>/*.vue` | uma pasta por área; cada `.vue` direto na pasta vira página, agrupada no menu por `src/prototipos.ts` (subpastas como `componentes/` não viram página) |
 | Dados | `src/dados/*.json` | cópia de dados públicos do HUB |
-
 Os dois workflows rodam nas máquinas do GitHub (`ubuntu-latest`). **Nunca** use `runs-on: self-hosted` aqui: o runner
 do servidor é exclusivo do HUB e não atende este repositório.
 
@@ -24,6 +23,18 @@ do servidor é exclusivo do HUB e não atende este repositório.
 - **Dados:** quando o HUB mudar as metas ou os territórios, atualize `src/dados/metas.json` e `src/dados/territorios.json`.
   Só dados públicos, nunca dados de pessoas.
 - **Protótipo abandonado:** combine com o autor antes de apagar.
+
+## Verificação de segredos e build (`seguranca-e-build.yml`)
+
+- **O que faz:** baixa o código, executa o Gitleaks via Docker (`zricethezav/gitleaks:latest`) para procurar possíveis segredos e, em seguida, configura Node.js 22, instala dependências com `npm ci` e roda `npm run build`.
+- **Quando falha:**
+  - **Vazamento detectado:** o Gitleaks encontra padrão de token/chave no escopo analisado (inclusive em teste com chave fictícia).
+  - **Varredura de histórico antigo:** sem `--no-git`, o Gitleaks lê commits anteriores da branch e pode reapontar um segredo de teste já apagado do diretório atual.
+  - **Build quebrado:** falha em `npm ci` (lockfile/rede) ou em `npm run build` (código/tipagem/bundler).
+- **Como corrigir:**
+  1. Remova o arquivo ou a linha com o segredo/chave falsa e garanta que nenhum dado real entre no repositório.
+  2. Se o alerta vier de commit de teste antigo na branch e o objetivo for validar só o estado atual do workspace, confira o uso de `--no-git` no passo do Gitleaks (ou limpe o histórico da branch antes do merge).
+  3. Faça commit e `push`, confirme na aba Actions que o Gitleaks e o build passaram e guarde a evidência com data.
 
 ## Quando ligar o fluxo completo (igual ao HUB)
 
