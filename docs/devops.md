@@ -4,14 +4,13 @@ Para quem cuida deste repositório. Hoje ele está no **modo Git básico**: todo
 sem branches de ambiente, sem PR obrigatório e sem aprovação. Isso é de propósito, para o grupo aprender o básico.
 
 ## Como está montado hoje
-
 | Peça | Onde | O que faz |
 |---|---|---|
 | Build | `.github/workflows/build.yml` | a cada envio, confere se o projeto compila (`npm ci` + `npm run build`) |
 | Publicação | `.github/workflows/pages.yml` | a cada envio na `main`, publica em https://pet-saude-clima-sjbv.github.io/laboratorio/ |
+| Segurança e build | `.github/workflows/seguranca-e-build.yml` | em `push` (exceto `main`) e `pull_request`, roda Gitleaks via Docker + `npm ci` + `npm run build` |
 | Áreas | `src/prototipos/<area>/*.vue` | uma pasta por área; cada `.vue` direto na pasta vira página, agrupada no menu por `src/prototipos.ts` (subpastas como `componentes/` não viram página) |
 | Dados | `src/dados/*.json` | cópia de dados públicos do HUB |
-
 Os dois workflows rodam nas máquinas do GitHub (`ubuntu-latest`). **Nunca** use `runs-on: self-hosted` aqui: o runner
 do servidor é exclusivo do HUB e não atende este repositório.
 
