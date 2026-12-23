@@ -24,6 +24,18 @@ do servidor é exclusivo do HUB e não atende este repositório.
   Só dados públicos, nunca dados de pessoas.
 - **Protótipo abandonado:** combine com o autor antes de apagar.
 
+## Verificação de segredos e build (`seguranca-e-build.yml`)
+
+- **O que faz:** baixa o código, executa o Gitleaks via Docker (`zricethezav/gitleaks:latest`) para procurar possíveis segredos e, em seguida, configura Node.js 22, instala dependências com `npm ci` e roda `npm run build`.
+- **Quando falha:**
+  - **Vazamento detectado:** o Gitleaks encontra padrão de token/chave no escopo analisado (inclusive em teste com chave fictícia).
+  - **Varredura de histórico antigo:** sem `--no-git`, o Gitleaks lê commits anteriores da branch e pode reapontar um segredo de teste já apagado do diretório atual.
+  - **Build quebrado:** falha em `npm ci` (lockfile/rede) ou em `npm run build` (código/tipagem/bundler).
+- **Como corrigir:**
+  1. Remova o arquivo ou a linha com o segredo/chave falsa e garanta que nenhum dado real entre no repositório.
+  2. Se o alerta vier de commit de teste antigo na branch e o objetivo for validar só o estado atual do workspace, confira o uso de `--no-git` no passo do Gitleaks (ou limpe o histórico da branch antes do merge).
+  3. Faça commit e `push`, confirme na aba Actions que o Gitleaks e o build passaram e guarde a evidência com data.
+
 ## Quando ligar o fluxo completo (igual ao HUB)
 
 Quando o grupo dominar o básico, passe para: branch saindo da `main` → PR para `dev` → `hml` → `main`, com aprovação.
